@@ -9,8 +9,7 @@
 ## scenario(s) (2024-2100+) into a single long-format dataset:
 ##
 ##   clean/<ISO3>.dta          - one file per country, columns:
-##                                locid, varid, time,
-##                                agegrpstart, agegrpspan,
+##                                locid, varid, time, agegrpstart,
 ##                                sex (labelled 1 = Male, 2 = Female), pop
 ##   clean/lookup_scenarios.*  - varid -> simulation version name (0 =
 ##                                Historical, 2 = Medium, ...); merge on
@@ -109,14 +108,15 @@ download_and_unzip_raw(other_file)
 stopifnot(file.exists(medium_file), file.exists(other_file))
 
 ## Only the columns we actually need; drops SortOrder, Notes, SDMX_code,
-## LocTypeName, ParentID, MidPeriod, AgeGrp (redundant with AgeGrpStart/Span)
-## and PopTotal (redundant once the data is long by sex).
+## LocTypeName, ParentID, MidPeriod, AgeGrp and AgeGrpSpan (redundant with
+## AgeGrpStart, which alone identifies the age group) and PopTotal
+## (redundant once the data is long by sex).
 select_cols <- c("LocID", "ISO3_code", "ISO2_code", "LocTypeID", "Location",
                   "VarID", "Variant", "Time",
-                  "AgeGrpStart", "AgeGrpSpan",
+                  "AgeGrpStart",
                   "PopMale", "PopFemale")
 
-id_cols <- c("locid", "varid", "time", "agegrpstart", "agegrpspan")
+id_cols <- c("locid", "varid", "time", "agegrpstart")
 
 ## Country/Area == LocTypeID 4; everything else (World, geographic regions,
 ## subregions, income/development groups, SDG regions, ad hoc groups, ...)
