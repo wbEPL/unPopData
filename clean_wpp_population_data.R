@@ -29,6 +29,10 @@
 ##
 ## Regions, income groups and other aggregates are dropped throughout; only
 ## individual countries/areas are kept.
+##
+## A fake country "Example" (ISO3 EXP, locid 999) is added as an exact copy
+## of Guinea-Bissau (GNB) with only locid/iso3/iso2/location replaced - see
+## EXAMPLE_COUNTRY below.
 
 suppressPackageStartupMessages({
   library(data.table)
@@ -123,6 +127,20 @@ id_cols <- c("locid", "varid", "time", "agegrpstart")
 ## is an aggregate and gets dropped.
 COUNTRY_LOCTYPEID <- 4L
 
+## Fake "Example" country: an exact copy of Guinea-Bissau's data with only
+## the identifiers replaced. It gets its own locid (outside the real UN
+## range, 4-894) so merges on locid against lookup_countries stay 1:1.
+EXAMPLE_SOURCE_ISO3 <- "GNB"
+EXAMPLE_COUNTRY <- list(locid = 999L, iso3_code = "EXP", iso2_code = "EX",
+                        location = "Example")
+
+add_example_country <- function(dt) {
+  example <- dt[iso3_code == EXAMPLE_SOURCE_ISO3]
+  stopifnot(nrow(example) > 0L, !EXAMPLE_COUNTRY$locid %in% dt$locid)
+  example[, names(EXAMPLE_COUNTRY) := EXAMPLE_COUNTRY]
+  rbindlist(list(dt, example), use.names = TRUE)
+}
+
 read_countries_only <- function(path, variants = NULL) {
   message("Reading ", path, " ...")
   dt <- fread(path, select = select_cols, encoding = "UTF-8", showProgress = TRUE)
@@ -130,7 +148,7 @@ read_countries_only <- function(path, variants = NULL) {
   dt[, LocTypeID := NULL]
   setnames(dt, tolower(names(dt)))
   if (!is.null(variants)) dt <- dt[variant %in% variants]
-  dt[]
+  add_example_country(dt)
 }
 
 ## ---------------------------------------------------------------------

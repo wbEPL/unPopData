@@ -26,6 +26,10 @@ automatically. It then writes to `clean/`:
 - `lookup_scenarios.csv`/`.dta` - `varid` -> scenario name (`0` =
   Historical, `2` = Medium, ...).
 
+`clean/` also contains a fake country, `EXP.dta` ("Example", locid 999,
+iso2 `EX`). It is an exact copy of Guinea-Bissau (`GNB`) with only the
+identifiers replaced, for use in examples and tests.
+
 Which scenario(s) to include is set via `selected_scenarios` near the top
 of the script (currently `"Medium"` only; add more names from
 `ALL_SCENARIOS` to pull in High, Low, Constant fertility, etc.).
